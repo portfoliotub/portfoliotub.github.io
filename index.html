@@ -166,12 +166,13 @@
       section.cat { margin-top: 72px; scroll-margin-top: 96px; }
       .cat-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
       .cat-num {
-        font-family: "Sora", sans-serif; font-size: .82rem; font-weight: 800;
-        letter-spacing: .14em; text-transform: uppercase;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 52px; height: 52px; flex: none;
         color: #fff; background: var(--grad);
-        padding: 6px 14px; border-radius: 999px;
+        border-radius: 16px;
         box-shadow: 0 10px 24px rgba(255,61,46,.35);
       }
+      .cat-num svg { width: 27px; height: 27px; display: block; }
       h2.cat-title {
         font-family: "Sora", "Inter", sans-serif;
         font-size: clamp(2.1rem, 6vw, 3.2rem);
@@ -316,7 +317,7 @@
       <!-- ================= CHALLENGE ================= -->
       <section class="cat" id="challenge">
         <div class="cat-head">
-          <span class="cat-num">No. 1</span>
+          <span class="cat-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></span>
           <h2 class="cat-title">Challenge</h2>
         </div>
         <div class="cat-rule" aria-hidden="true"></div>
@@ -384,7 +385,7 @@
       <!-- ================= GAMING ================= -->
       <section class="cat" id="gaming">
         <div class="cat-head">
-          <span class="cat-num">No. 2</span>
+          <span class="cat-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.6l-.7 2.6a2.4 2.4 0 0 1-4.1 1.1L15.4 15H8.6l-1.7 2.3a2.4 2.4 0 0 1-4.1-1.1l-.7-2.6A4.5 4.5 0 0 1 6.5 8Z"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="16" cy="11.2" r=".6" fill="currentColor" stroke="none"/><circle cx="18" cy="13.4" r=".6" fill="currentColor" stroke="none"/></svg></span>
           <h2 class="cat-title">Gaming</h2>
         </div>
         <div class="cat-rule" aria-hidden="true"></div>
@@ -452,7 +453,7 @@
       <!-- ================= CRIME ================= -->
       <section class="cat" id="crime">
         <div class="cat-head">
-          <span class="cat-num">No. 3</span>
+          <span class="cat-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/><path d="M8 10.5h5M10.5 8v5"/></svg></span>
           <h2 class="cat-title">Crime</h2>
         </div>
         <div class="cat-rule" aria-hidden="true"></div>
@@ -532,7 +533,7 @@
       <!-- ================= MOTION ================= -->
       <section class="cat" id="motion">
         <div class="cat-head">
-          <span class="cat-num">No. 4</span>
+          <span class="cat-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5v9l7-4.5-7-4.5Z" fill="currentColor" stroke="none"/><path d="M3.5 9.5v5M6 7v10"/></svg></span>
           <h2 class="cat-title">Motion</h2>
         </div>
         <div class="cat-rule" aria-hidden="true"></div>
@@ -613,7 +614,7 @@
       <!-- ================= SHORT VIDEO ================= -->
       <section class="cat" id="shorts">
         <div class="cat-head">
-          <span class="cat-num">No. 5</span>
+          <span class="cat-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M12.8 7.2 10 12h2.2l-.9 4.4 3.1-5h-2.2l.6-4.2Z" fill="currentColor" stroke="none"/></svg></span>
           <h2 class="cat-title">Short Video</h2>
         </div>
         <div class="cat-rule" aria-hidden="true"></div>
