@@ -721,12 +721,43 @@
       (function () {
         // Lazy video source: a video downloads NOTHING (not even metadata)
         // until the user presses play on it — only the played video
-        // ever downloads. The poster still shows; duration appears
-        // once metadata arrives on first play (loadedmetadata -> sync).
+        // ever downloads. Pausing/stopping unloads it again (src removed
+        // + load()), which aborts the download; the position is stored
+        // and restored on the next play. Poster shows whenever unloaded.
         function ensureSrc(vid) {
           if (!vid.getAttribute("src") && vid.getAttribute("data-src")) {
             vid.setAttribute("src", vid.getAttribute("data-src"));
           }
+        }
+        function unloadVideo(vid) {
+          if (!vid.getAttribute("src") || vid._unloading) return;
+          vid._unloading = true;
+          if (isFinite(vid.duration) && vid.duration > 0) vid._dur = vid.duration;
+          vid._resume = vid.ended ? 0 : (vid.currentTime || 0);
+          if (!vid.paused) vid.pause();
+          vid.removeAttribute("src");
+          vid.load(); // abort download, back to poster
+          vid._unloading = false;
+          if (vid._sync) vid._sync();
+        }
+        function playVideo(vid) {
+          document.querySelectorAll("video").forEach(function (v) {
+            if (v !== vid) unloadVideo(v);
+          });
+          ensureSrc(vid);
+          if (vid._resume > 0.1) {
+            var t = vid._resume;
+            vid.addEventListener("loadedmetadata", function seekBack() {
+              vid.removeEventListener("loadedmetadata", seekBack);
+              try { vid.currentTime = t; } catch (e) {}
+            });
+          }
+          var pr = vid.play();
+          if (pr && pr.catch) pr.catch(function () {});
+        }
+        function pauseVideo(vid) {
+          vid.pause(); // pause handler unloads + stops download
+          unloadVideo(vid);
         }
         var ANGLE = 38; // tilt of the side cards, in degrees
         var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -795,7 +826,7 @@
           }
 
           function kick() {
-            root.querySelectorAll("video").forEach(function (v) { if (!v.paused) v.pause(); });
+            root.querySelectorAll("video").forEach(function (v) { unloadVideo(v); });
             if (reduceMotion) { current = target; render(); return; }
             if (!raf) raf = requestAnimationFrame(tick);
           }
@@ -825,7 +856,7 @@
             if (vid) {
               vid.addEventListener("click", function () {
                 if (el.getAttribute("aria-hidden") === "true") return;
-                if (vid.paused) { ensureSrc(vid); vid.play(); } else vid.pause();
+                if (vid.paused) playVideo(vid); else pauseVideo(vid);
               });
             }
           });
@@ -867,27 +898,35 @@
             return m + ":" + (sec < 10 ? "0" : "") + sec;
           }
           function sync() {
+            if (isFinite(vid.duration) && vid.duration > 0) vid._dur = vid.duration;
+            var loaded = !!vid.getAttribute("src");
+            var cur = loaded ? vid.currentTime : (vid._resume || 0);
+            var dur = loaded && vid.duration ? vid.duration : (vid._dur || 0);
             btn.textContent = vid.paused ? "\u25B6" : "\u275A\u275A";
             btn.setAttribute("aria-label", vid.paused ? "Play" : "Pause");
-            time.textContent = fmt(vid.currentTime) + " / " + fmt(vid.duration);
-            fill.style.width = vid.duration ? (vid.currentTime / vid.duration * 100) + "%" : "0";
+            time.textContent = fmt(cur) + " / " + fmt(dur);
+            fill.style.width = dur ? (cur / dur * 100) + "%" : "0";
           }
+          vid._sync = sync;
           function centered() {
             var card = player.closest(".card");
             return !card || card.getAttribute("aria-hidden") !== "true";
           }
           btn.addEventListener("click", function () {
             if (!centered()) return;
-            if (vid.paused) { ensureSrc(vid); vid.play(); } else vid.pause();
+            if (vid.paused) playVideo(vid); else pauseVideo(vid);
           });
           bar.addEventListener("click", function (e) {
-            if (!centered() || !vid.duration) return;
+            var dur = vid.duration || vid._dur;
+            if (!centered() || !dur) return;
             var r = bar.getBoundingClientRect();
-            vid.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * vid.duration;
+            var t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur;
+            if (vid.getAttribute("src")) vid.currentTime = t;
+            else { vid._resume = t; sync(); } // seek without downloading
           });
           vid.addEventListener("play", sync);
-          vid.addEventListener("pause", sync);
-          vid.addEventListener("ended", sync);
+          vid.addEventListener("pause", function () { sync(); unloadVideo(vid); });
+          vid.addEventListener("ended", function () { vid._resume = 0; unloadVideo(vid); sync(); });
           vid.addEventListener("timeupdate", sync);
           vid.addEventListener("loadedmetadata", sync);
           sync();
@@ -901,7 +940,7 @@
             entries.forEach(function (en) {
               if (en.intersectionRatio < 0.5) {
                 var v = en.target.querySelector("video");
-                if (v && !v.paused) v.pause();
+                if (v) unloadVideo(v);
               }
             });
           }, { threshold: [0, 0.5, 1] });
